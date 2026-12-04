@@ -1,0 +1,31 @@
+name: Cloudflare staging safety tests
+on:
+  push:
+    branches: ['test/cloudflare-staging-unit-20261204']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  safety-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      WAVE_INTERSWITCH_ENABLED: 'false'
+      WAVE_LEGACY_PAYSTACK_ENABLED: 'false'
+      WAVE_EXTERNAL_BANK_TRANSFER_EXECUTION_ENABLED: 'false'
+      WAVE_LOCAL_MONEY_MOVEMENT_ENABLED: 'false'
+      WAVE_SERVICE_PAYMENTS_ENABLED: 'false'
+      WAVE_LIVENESS_PROVIDER_CONFIGURED: 'false'
+      WAVE_RETURN_VERIFICATION_CODE: 'false'
+      WAVE_RATE_LIMITS_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run isolated authentication and abuse prevention unit tests
+        run: mvn -B -Dtest=AuthServiceSecurityTest,FaceLoginChallengeServiceSecurityTest,PasswordResetAuthEpochTest,SessionRevocationServiceTest,JwtAuthEpochSecurityTest,TransactionPinGuardTest,ApiRateLimitFilterTest,DistributedRateLimitServiceTest,RateLimitGuardTest,VerificationAuthEpochTest,VerificationServiceSecurityTest test
